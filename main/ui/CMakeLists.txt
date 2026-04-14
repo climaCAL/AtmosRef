@@ -1,0 +1,9 @@
+SET(SOURCES ui_NeoPixelScreen.c
+    ui_LumScreen.c
+    ui_DHT11Screen.c
+    ui.c
+    ui_comp_hook.c
+    ui_helpers.c
+    ui_events.c)
+
+add_library(ui ${SOURCES})
