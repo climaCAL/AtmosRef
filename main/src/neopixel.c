@@ -1,20 +1,13 @@
 #include "neopixel.h"
+#include "board_config.h"
 
 #include "driver/gpio.h"
 #include "led_strip.h"
 #include "esp_log.h"
 
-static const char *TAG = "neopixel";
-
-// Pin & strip configuration
-#define NEOPIXEL_GPIO 9
-#define NEOPIXEL_PWR_GPIO 20
-#define NEOPIXEL_LED_COUNT 1
-#define NEOPIXEL_RMT_HZ (10 * 1000 * 1000) /* 10 MHz */
+static const char *TAG = "NEOPIXEL";
 
 static led_strip_handle_t s_strip;
-
-// Public API
 
 void neopixel_init(void)
 {

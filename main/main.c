@@ -1,3 +1,4 @@
+#include "light_sensor.h"
 #include "neopixel.h"
 #include "display.h"
 #include "touch.h"
@@ -12,12 +13,13 @@
 #include "freertos/task.h"
 #include <dht.h>
 
-#define DHT11_GPIO 5
+#define DHT11_GPIO 3
 #define SENSOR_TYPE DHT_TYPE_DHT11
 
 // ---------------------------------------------------------------------------
 // Lux polling task
 // ---------------------------------------------------------------------------
+/*
 static void lux_task(void *arg)
 {
     char buf[32];
@@ -52,6 +54,7 @@ static void lux_task(void *arg)
         vTaskDelay(pdMS_TO_TICKS(500));
     }
 }
+*/
 
 // ---------------------------------------------------------------------------
 // DHT11 polling task (reads every 2 sec — sensor minimum recovery time)
@@ -111,24 +114,28 @@ void monitor_task(void *pvParameter)
 void app_main(void)
 {
     // xTaskCreate(&monitor_task, "monitor_task", 2048, NULL, 5, NULL);
+    
+    ESP_ERROR_CHECK(master_init());
+    // vTaskDelay(pdMS_TO_TICKS(100));
+    xTaskCreate(light_sensor_task, "light_sensor", 4096, NULL, 5, NULL);
 
-    neopixel_init();
+    // neopixel_init();
 
-    esp_lcd_panel_handle_t panel;
-    esp_lcd_panel_io_handle_t io;
-    display_init(&panel, &io);
+    // esp_lcd_panel_handle_t panel;
+    // esp_lcd_panel_io_handle_t io;
+    // display_init(&panel, &io);
 
-    esp_lcd_touch_handle_t tp;
-    touch_init(&tp);
+    // esp_lcd_touch_handle_t tp;
+    // touch_init(&tp);
 
-    lux_init();
+    // lux_init();
 
-    lvgl_port_init(panel, io, tp); /* registers display as LVGL default */
+    // lvgl_port_init(panel, io, tp); /* registers display as LVGL default */
 
-    lvgl_port_lock();
-    ui_init(); /* ui_init uses lv_disp_get_default() internally */
-    lvgl_port_unlock();
+    // lvgl_port_lock();
+    // ui_init(); /* ui_init uses lv_disp_get_default() internally */
+    // lvgl_port_unlock();
 
-    xTaskCreate(lux_task, "lux", 2048, NULL, 1, NULL);
-    xTaskCreate(dht11_task, "dht11", configMINIMAL_STACK_SIZE * 3, NULL, 5, NULL);
+    // // xTaskCreate(lux_task, "lux", 2048, NULL, 1, NULL);
+    // xTaskCreate(dht11_task, "dht11", configMINIMAL_STACK_SIZE * 3, NULL, 5, NULL);
 }

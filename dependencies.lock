@@ -49,6 +49,16 @@ dependencies:
       registry_url: https://components.espressif.com
       type: service
     version: 0.5.3
+  espressif/esp-modbus:
+    component_hash: 56be3df9f436ce30ee513b9c4a77db13b0c3d6c1f52ee48f2198e7aba4319d3c
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 2.1.2
   espressif/esp_lcd_ili9341:
     component_hash: 0baab584e0e490511d6bdbae6aa045130424d732ecdaad6cd1d3bd3c0abe2c30
     dependencies:
@@ -110,11 +120,12 @@ dependencies:
     version: 8.4.0
 direct_dependencies:
 - esp-idf-lib/dht
+- espressif/esp-modbus
 - espressif/esp_lcd_ili9341
 - espressif/esp_lcd_touch_gt911
 - espressif/led_strip
 - idf
 - lvgl/lvgl
-manifest_hash: 3064876e96cfeafece66a98990c9ad53630e8e36060cb7a73acc459267b01a31
+manifest_hash: fb634e80b909ed9672db78bd474c067585ed1cecc79609903b172a2f87f85646
 target: esp32c6
 version: 2.0.0

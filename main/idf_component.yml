@@ -19,3 +19,4 @@ dependencies:
   espressif/esp_lcd_touch_gt911: ^1.2.0~2
   espressif/led_strip: ^3.0.3
   esp-idf-lib/dht: ^1.2.0
+  espressif/esp-modbus: ^2.1.2

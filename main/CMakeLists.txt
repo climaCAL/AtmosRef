@@ -3,11 +3,13 @@ file(GLOB UI_SRCS "ui/*.c")
 idf_component_register(
     SRCS
         "main.c"
-        "neopixel.c"
-        "display.c"
-        "touch.c"
-        "lux.c"
-        "lvgl_port.c"
+        "src/display.c"
+        "src/touch.c"
+        "src/neopixel.c"
+        "src/lux.c"
+        "src/lvgl_port.c"
+        "src/light_sensor.c"
         ${UI_SRCS}
-    INCLUDE_DIRS "."
+    INCLUDE_DIRS
+        "include"
 )

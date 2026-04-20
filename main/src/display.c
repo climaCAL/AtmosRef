@@ -1,4 +1,5 @@
 #include "display.h"
+#include "board_config.h"
 
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
@@ -8,27 +9,11 @@
 #include "esp_lcd_ili9341.h"
 #include "esp_log.h"
 
-static const char *TAG = "display";
+static const char *TAG = "DISPLAY";
 
-// SPI & pin configuration
-#define LCD_HOST SPI2_HOST
-#define LCD_PIXEL_CLOCK_HZ (20 * 1000 * 1000)
-
-#define PIN_SCLK 21
-#define PIN_MOSI 22
-#define PIN_MISO 23
-#define PIN_DC 14
-#define PIN_RST 8
-#define PIN_CS 15
-#define PIN_BK_LIGHT 7
-#define BK_LIGHT_ON_LEVEL 1
-
-#define LCD_H_RES 320
-#define LCD_V_RES 480
-#define LCD_CMD_BITS 8
-#define LCD_PARAM_BITS 8
-
-// Public API
+#define LCD_PIXEL_CLOCK_HZ  (20 * 1000 * 1000)
+#define LCD_CMD_BITS        8
+#define LCD_PARAM_BITS      8
 
 void display_init(esp_lcd_panel_handle_t *out_panel,
                   esp_lcd_panel_io_handle_t *out_io)

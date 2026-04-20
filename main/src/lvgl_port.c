@@ -1,4 +1,5 @@
 #include "lvgl_port.h"
+#include "board_config.h"
 
 #include <sys/lock.h>
 #include <sys/param.h>
@@ -14,9 +15,6 @@
 
 static const char *TAG = "lvgl_port";
 
-// LVGL configuration
-#define LCD_H_RES 320
-#define LCD_V_RES 480
 #define LVGL_DRAW_BUF_LINES 20
 #define LVGL_TICK_PERIOD_MS 2
 #define LVGL_TASK_STACK_SIZE (4 * 1024)
@@ -105,8 +103,7 @@ lv_disp_t *lvgl_port_init(esp_lcd_panel_handle_t panel,
     assert(buf1 && buf2);
 
     static lv_disp_draw_buf_t draw_buf;
-    lv_disp_draw_buf_init(&draw_buf, buf1, buf2,
-                          LCD_H_RES * LVGL_DRAW_BUF_LINES);
+    lv_disp_draw_buf_init(&draw_buf, buf1, buf2, LCD_H_RES * LVGL_DRAW_BUF_LINES);
 
     /* Display driver */
     static lv_disp_drv_t disp_drv;
@@ -122,8 +119,7 @@ lv_disp_t *lvgl_port_init(esp_lcd_panel_handle_t panel,
     const esp_lcd_panel_io_callbacks_t io_cbs = {
         .on_color_trans_done = flush_ready_cb,
     };
-    ESP_ERROR_CHECK(
-        esp_lcd_panel_io_register_event_callbacks(io, &io_cbs, &disp_drv));
+    ESP_ERROR_CHECK(esp_lcd_panel_io_register_event_callbacks(io, &io_cbs, &disp_drv));
 
     /* Touch input driver */
     static lv_indev_drv_t indev_drv;
@@ -142,13 +138,11 @@ lv_disp_t *lvgl_port_init(esp_lcd_panel_handle_t panel,
     };
     esp_timer_handle_t tick_timer;
     ESP_ERROR_CHECK(esp_timer_create(&tick_args, &tick_timer));
-    ESP_ERROR_CHECK(
-        esp_timer_start_periodic(tick_timer, LVGL_TICK_PERIOD_MS * 1000));
+    ESP_ERROR_CHECK(esp_timer_start_periodic(tick_timer, LVGL_TICK_PERIOD_MS * 1000));
 
     /* LVGL task */
     ESP_LOGI(TAG, "Start LVGL task");
-    xTaskCreate(lvgl_task, "lvgl", LVGL_TASK_STACK_SIZE, NULL,
-                LVGL_TASK_PRIORITY, NULL);
+    xTaskCreate(lvgl_task, "lvgl", LVGL_TASK_STACK_SIZE, NULL, LVGL_TASK_PRIORITY, NULL);
 
     return display;
 }
