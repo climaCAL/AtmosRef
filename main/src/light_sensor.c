@@ -4,6 +4,7 @@
 
 #include "light_sensor.h"
 #include "board_config.h"
+#include "sky_cover.h"
 
 #include <inttypes.h>
 #include <string.h>
@@ -141,10 +142,12 @@ void light_sensor_task(void *arg)
     esp_err_t err;
 
     while (1) {
+        double lux = -1.0;
         err = mbc_master_get_parameter(master_handle, CID_LUX_HIGH,
                                        (uint8_t *)&light_reg_params.lux_high, &type);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "Read Lux_High failed: 0x%x (%s)", (int)err, esp_err_to_name(err));
+            sky_cover_update_from_lux(lux);
             vTaskDelay(pdMS_TO_TICKS(POLL_INTERVAL_MS));
             continue;
         }
@@ -153,6 +156,7 @@ void light_sensor_task(void *arg)
                                        (uint8_t *)&light_reg_params.lux_low, &type);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "Read Lux_Low failed: 0x%x (%s)", (int)err, esp_err_to_name(err));
+            sky_cover_update_from_lux(lux);
             vTaskDelay(pdMS_TO_TICKS(POLL_INTERVAL_MS));
             continue;
         }
@@ -160,9 +164,11 @@ void light_sensor_task(void *arg)
         // Combine both 16-bit halves into a 32-bit raw value, then scale.
         uint32_t raw_lux = ((uint32_t)light_reg_params.lux_high << 16)
                          | (uint32_t)light_reg_params.lux_low;
-        double lux = raw_lux / LUX_SCALE_FACTOR;
+        lux = raw_lux / LUX_SCALE_FACTOR;
 
         ESP_LOGI(TAG, "Illuminance: %.3f Lux  (raw=0x%08" PRIx32 ")", lux, raw_lux);
+
+        sky_cover_update_from_lux(lux);
 
         vTaskDelay(pdMS_TO_TICKS(POLL_INTERVAL_MS));
     }

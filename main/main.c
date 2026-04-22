@@ -5,6 +5,7 @@
 #include "lvgl_port.h"
 #include "lux.h"
 #include "ui/ui.h"
+#include "sky_cover.h"
 
 #include <stdio.h>
 #include "freertos/FreeRTOS.h"
@@ -60,6 +61,7 @@ void app_main(void)
 
     lvgl_port_lock();
     ui_init(); // ui_init uses lv_disp_get_default() internally
+    sky_cover_init();
     lvgl_port_unlock();
     
     neopixel_init();

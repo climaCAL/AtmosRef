@@ -9,6 +9,7 @@ idf_component_register(
         "src/lux.c"
         "src/lvgl_port.c"
         "src/light_sensor.c"
+        "src/sky_cover.c"
         ${UI_SRCS}
     INCLUDE_DIRS
         "include"
