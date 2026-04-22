@@ -11,7 +11,7 @@
 
 static const char *TAG = "DISPLAY";
 
-#define LCD_PIXEL_CLOCK_HZ  (20 * 1000 * 1000)
+#define LCD_PIXEL_CLOCK_HZ  (60 * 1000 * 1000)
 #define LCD_CMD_BITS        8
 #define LCD_PARAM_BITS      8
 
@@ -46,7 +46,7 @@ void display_init(esp_lcd_panel_handle_t *out_panel,
         .lcd_cmd_bits = LCD_CMD_BITS,
         .lcd_param_bits = LCD_PARAM_BITS,
         .spi_mode = 0,
-        .trans_queue_depth = 10,
+        .trans_queue_depth = 20,
     };
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi(
         (esp_lcd_spi_bus_handle_t)LCD_HOST, &io_cfg, out_io));
