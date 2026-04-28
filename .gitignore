@@ -80,3 +80,6 @@ Desktop.ini
 # Projet SquareLine
 projet_squareline/backup/
 projet_squareline/cache/
+
+# Extension clang
+./.cache
