@@ -70,6 +70,8 @@ SquareLine Studio est un outil de conception visuelle officiel pour LVGL (Light 
 #### 2. Configuration du Projet 
 Lors du lancement d'un nouveau projet, le choix du **Project Settings** est important pour la compatibilité avec le code. 
 
+> Le projet SquareLine Studio existe déjà : projet_squareline > AtmosRef.spj
+
 ##### Paramètres recommandés pour ESP32
 |||
 |---|---|
@@ -93,7 +95,7 @@ Si vous créez une fonction color_picker_event_cb dans votre main.c, renseignez 
 Une fois votre design terminé : 
 
 1. Allez dans Export -> Export UI Files 
-2. Choisissez un répertoire (ex. /ui) dans votre projet ESP32. 
+2. Choisissez un répertoire. Dans notre cas : main/ui 
 
 ##### Fichiers générés 
 |||
@@ -112,6 +114,8 @@ projet/
 |   ├── ui/                 <-- Fichiers exportés de SquareLine 
 │   │   ├── CMakeLists.txt 
 │   │   └── ... (fichiers .c/.h) 
+│   ├── src/                <-- Fichiers .c
+│   ├── include/            <-- Fichiers .h
 │   ├── main.c 
 │   └── CMakeLists.txt 
 └── ... 
@@ -178,6 +182,7 @@ Les composants suivants seront installés :
 | `espressif/esp_lcd_touch_gt911` | ^1.2.0 | Driver écran tactile I2C |
 | `espressif/led_strip` | ^3.0.3 | NeoPixel (RMT) |
 | `esp-idf-lib/dht` | ^1.2.0 | Capteur DHT11 |
+| `espressif/esp-modbus` | ^2.1.2 | Modbus |
 
 ### 4. Flasher le projet
 
@@ -199,18 +204,20 @@ Le projet est structuré de la manière suivante :
 app_main()
     │
     ├── Initialisation matérielle
-    │   ├── neopixel_init()       -> LED RGB
-    │   ├── display_init()        -> Écran ILI9341 (SPI)
-    │   ├── touch_init()          -> Tactile GT911 (I2C)
-    │   └── lux_init()            -> Capteur lumière MAX44009 (I2C)
+    │   ├── neopixel_init()         -> LED RGB
+    │   ├── display_init()          -> Écran ILI9341 (SPI)
+    │   ├── touch_init()            -> Tactile GT911 (I2C)
+    │   ├── modbus_master_init()    -> 
+    │   ├── light_sensor_register() -> 
+    │   └── modbus_master_start()   -> 
     │
-    ├── lvgl_port_init()          -> Pont LVGL <-> matériel
+    ├── lvgl_port_init()            -> Pont LVGL <-> matériel
     │
-    ├── ui_init()                 -> Interface SquareLine Studio
+    ├── ui_init()                   -> Interface SquareLine Studio
     │
     └── FreeRTOS Tasks
-        ├── lux_task()            -> Lecture lux
-        └── dht11_task()          -> Lecture temp/humidité
+        ├── light_sensor_task()       -> Lecture lux
+        └── dht11_task()            -> Lecture temp/humidité
 ```
 
 ### Description des modules
@@ -221,7 +228,7 @@ app_main()
 | `display.c/.h` | Driver pour l'écran LCD ILI9341 via SPI. Fournit les handles `panel` et `io` nécessaires à LVGL. |
 | `touch.c/.h` | Driver pour le contrôleur tactile GT911 via I2C. Fournit le handle `tp` à LVGL. |
 | `lvgl_port.c/.h` | Pont entre LVGL et le matériel (display + touch). Gère le timer LVGL et les mutex (`lvgl_port_lock/unlock`). |
-| `lux.c/.h` | Lecture du capteur de luminosité MAX44009 via I2C. Renvoie une valeur en lux. |
+| `light_sensor.c/.h` | Lecture du capteur de luminosité via mudbus. Renvoie une valeur en lux. |
 | `neopixel.c/.h` | Contrôle de la LED NeoPixel via le périphérique RMT de l'ESP32. |
 | `ui/` | Code généré par **SquareLine Studio**. Ne pas modifier manuellement (sera écrasé à la prochaine exportation). |
 
@@ -235,7 +242,7 @@ C'est **le seul fichier de UI à modifier**. SquareLine Studio génère les prot
 
 ### 1. Ajouter un nouveau capteur / périphérique matériel
 
-1. Créez deux fichiers `main/mon_capteur.c` et `main/mon_capteur.h` en suivant le pattern des modules existants (`lux.c`, `neopixel.c`).
+1. Créez deux fichiers `main/src/mon_capteur.c` et `main/include/mon_capteur.h` en suivant le pattern des modules existants (`light_sensor.c`).
 2. Ajoutez le fichier `.c` dans `main/CMakeLists.txt` :
     ```cmake
     idf_component_register(
@@ -251,14 +258,14 @@ C'est **le seul fichier de UI à modifier**. SquareLine Studio génère les prot
       auteur/mon-composant: "^1.0.0"
     ```
 4. Dans `main.c`, incluez le header et appelez la fonction d'initialisation dans `app_main()`.
-5. Créez une tâche FreeRTOS pour les lectures périodiques (voir `lux_task` ou `dht11_task` comme modèle).
+5. Créez une tâche FreeRTOS pour les lectures périodiques (voir `light_sensor_task` ou `dht11_task` comme modèle).
 
 ### 2. Ajouter un nouvel élément visuel
 
 1. Ouvrez le projet dans **SquareLine Studio** (fichier `.spj` dans le repo).
 2. Créez votre écran ou vos widgets en utilisant l'éditeur visuel.
 3. Si vous avez besoin d'une fonction déclenchée par un événement (bouton, slider...), ajoutez un événement de type **"Call Function"** dans SquareLine et donnez-lui un nom clair.
-4. Exportez le code via `Export -> Export UI Files` vers le dossier `main/ui/`.
+4. Exportez le code via `Export -> Export UI Files` vers le dossier `main/ui/` en ayant l'option "Flat export" activé dans les paramètres du projet.
 5. Implémentez vos fonctions dans `main/ui/ui_events.c`.
 6. Pour mettre à jour les widgets depuis une tâche FreeRTOS (ex. afficher la valeur d'un capteur), utilisez impérativement le mutex LVGL :
     ```c

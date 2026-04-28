@@ -6,7 +6,6 @@ idf_component_register(
         "src/display.c"
         "src/touch.c"
         "src/neopixel.c"
-        "src/lux.c"
         "src/lvgl_port.c"
         "src/modbus_master.c"
         "src/light_sensor.c"
