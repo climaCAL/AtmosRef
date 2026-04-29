@@ -11,12 +11,12 @@ lv_obj_t * ui_LblHeader = NULL;
 lv_obj_t * ui_Clock = NULL;
 lv_obj_t * ui_Content = NULL;
 lv_obj_t * ui_Graph = NULL;
-lv_obj_t * ui_SkyCover = NULL;
 lv_obj_t * ui_Temperature = NULL;
 lv_obj_t * ui_DewPoint = NULL;
 lv_obj_t * ui_Pressure = NULL;
 lv_obj_t * ui_Trend = NULL;
 lv_obj_t * ui_Weather = NULL;
+lv_obj_t * ui_SkyCover = NULL;
 lv_obj_t * ui_DataTable = NULL;
 lv_obj_t * ui_Col1 = NULL;
 lv_obj_t * ui_WindContainer = NULL;
@@ -35,9 +35,9 @@ lv_obj_t * ui_PressureVal = NULL;
 lv_obj_t * ui_TrendContainer = NULL;
 lv_obj_t * ui_TrendLbl = NULL;
 lv_obj_t * ui_TrendVal = NULL;
-lv_obj_t * ui_DewPointContainer = NULL;
-lv_obj_t * ui_DewPointLbl = NULL;
-lv_obj_t * ui_DewPointVal = NULL;
+lv_obj_t * ui_HumidityContainer = NULL;
+lv_obj_t * ui_HumidityLbl = NULL;
+lv_obj_t * ui_HumidityVal = NULL;
 // event funtions
 void ui_event_DataTable(lv_event_t * e)
 {
@@ -111,14 +111,6 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_style_bg_color(ui_Graph, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_Graph, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SkyCover = lv_arc_create(ui_Graph);
-    lv_obj_set_width(ui_SkyCover, 45);
-    lv_obj_set_height(ui_SkyCover, 45);
-    lv_obj_set_align(ui_SkyCover, LV_ALIGN_CENTER);
-    lv_arc_set_range(ui_SkyCover, 0, 360);
-    lv_arc_set_value(ui_SkyCover, 360);
-    lv_arc_set_bg_angles(ui_SkyCover, 0, 360);
-
     ui_Temperature = lv_label_create(ui_Graph);
     lv_obj_set_width(ui_Temperature, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Temperature, LV_SIZE_CONTENT);    /// 1
@@ -158,6 +150,14 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_y(ui_Weather, 0);
     lv_obj_set_align(ui_Weather, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Weather, "Weather");
+
+    ui_SkyCover = lv_arc_create(ui_Graph);
+    lv_obj_set_width(ui_SkyCover, 45);
+    lv_obj_set_height(ui_SkyCover, 45);
+    lv_obj_set_align(ui_SkyCover, LV_ALIGN_CENTER);
+    lv_arc_set_range(ui_SkyCover, 0, 360);
+    lv_arc_set_value(ui_SkyCover, 0);
+    lv_arc_set_bg_angles(ui_SkyCover, 0, 360);
 
     ui_DataTable = lv_obj_create(ui_Content);
     lv_obj_remove_style_all(ui_DataTable);
@@ -342,37 +342,37 @@ void ui_MainScreen_screen_init(void)
     lv_label_set_text(ui_TrendVal, "Valeur");
     lv_obj_set_style_text_font(ui_TrendVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_DewPointContainer = lv_obj_create(ui_Col2);
-    lv_obj_remove_style_all(ui_DewPointContainer);
-    lv_obj_set_width(ui_DewPointContainer, lv_pct(100));
-    lv_obj_set_flex_grow(ui_DewPointContainer, 1);
-    lv_obj_set_align(ui_DewPointContainer, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_DewPointContainer, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_DewPointContainer, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_clear_flag(ui_DewPointContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_DewPointContainer, lv_color_hex(0xF5F3F4), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_DewPointContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_DewPointContainer, lv_color_hex(0xD3D3D3), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_DewPointContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_width(ui_DewPointContainer, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_DewPointContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_DewPointContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_DewPointContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_DewPointContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_HumidityContainer = lv_obj_create(ui_Col2);
+    lv_obj_remove_style_all(ui_HumidityContainer);
+    lv_obj_set_width(ui_HumidityContainer, lv_pct(100));
+    lv_obj_set_flex_grow(ui_HumidityContainer, 1);
+    lv_obj_set_align(ui_HumidityContainer, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_HumidityContainer, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_HumidityContainer, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_clear_flag(ui_HumidityContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_HumidityContainer, lv_color_hex(0xF5F3F4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_HumidityContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_HumidityContainer, lv_color_hex(0xD3D3D3), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_HumidityContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_HumidityContainer, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_HumidityContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_HumidityContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_HumidityContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_HumidityContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_DewPointLbl = lv_label_create(ui_DewPointContainer);
-    lv_obj_set_width(ui_DewPointLbl, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_DewPointLbl, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_DewPointLbl, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DewPointLbl, "Point de rosée");
-    lv_obj_set_style_text_font(ui_DewPointLbl, &ui_font_Font1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_HumidityLbl = lv_label_create(ui_HumidityContainer);
+    lv_obj_set_width(ui_HumidityLbl, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_HumidityLbl, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_HumidityLbl, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_HumidityLbl, "Humidité");
+    lv_obj_set_style_text_font(ui_HumidityLbl, &ui_font_Font1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_DewPointVal = lv_label_create(ui_DewPointContainer);
-    lv_obj_set_width(ui_DewPointVal, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_DewPointVal, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_DewPointVal, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DewPointVal, "Valeur");
-    lv_obj_set_style_text_font(ui_DewPointVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_HumidityVal = lv_label_create(ui_HumidityContainer);
+    lv_obj_set_width(ui_HumidityVal, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_HumidityVal, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_HumidityVal, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_HumidityVal, "Valeur");
+    lv_obj_set_style_text_font(ui_HumidityVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_DataTable, ui_event_DataTable, LV_EVENT_ALL, NULL);
 
@@ -389,12 +389,12 @@ void ui_MainScreen_screen_destroy(void)
     ui_Clock = NULL;
     ui_Content = NULL;
     ui_Graph = NULL;
-    ui_SkyCover = NULL;
     ui_Temperature = NULL;
     ui_DewPoint = NULL;
     ui_Pressure = NULL;
     ui_Trend = NULL;
     ui_Weather = NULL;
+    ui_SkyCover = NULL;
     ui_DataTable = NULL;
     ui_Col1 = NULL;
     ui_WindContainer = NULL;
@@ -413,8 +413,8 @@ void ui_MainScreen_screen_destroy(void)
     ui_TrendContainer = NULL;
     ui_TrendLbl = NULL;
     ui_TrendVal = NULL;
-    ui_DewPointContainer = NULL;
-    ui_DewPointLbl = NULL;
-    ui_DewPointVal = NULL;
+    ui_HumidityContainer = NULL;
+    ui_HumidityLbl = NULL;
+    ui_HumidityVal = NULL;
 
 }

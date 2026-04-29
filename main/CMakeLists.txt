@@ -10,6 +10,8 @@ idf_component_register(
         "src/modbus_master.c"
         "src/light_sensor.c"
         "src/sky_cover.c"
+        "src/dht11.c"
+        "src/wind_barb.c"
         ${UI_SRCS}
     INCLUDE_DIRS
         "include"

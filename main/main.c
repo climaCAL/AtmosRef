@@ -1,3 +1,4 @@
+#include "dht11.h"
 #include "display.h"
 #include "light_sensor.h"
 #include "lvgl_port.h"
@@ -6,11 +7,13 @@
 #include "sky_cover.h"
 #include "touch.h"
 #include "ui/ui.h"
+#include "wind_barb.h"
 
 #include "esp_log.h"
 #include "freertos/task.h"
 #include <dht.h>
-// #include <stdio.h>
+#include <math.h>
+#include <stdio.h>
 
 static const char *TAG = "APP";
 
@@ -42,6 +45,11 @@ static const char *TAG = "APP";
 // ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
+static void wind_barb_timer_cb(lv_timer_t *t) {
+  draw_wind_barb(35.0f, 135);
+  lv_timer_del(t);
+}
+
 void app_main(void) {
   // xTaskCreate(&monitor_task, "monitor_task", 2048, NULL, 5, NULL);
 
@@ -59,6 +67,8 @@ void app_main(void) {
   sky_cover_init();
   lvgl_port_unlock();
 
+  lv_timer_create(wind_barb_timer_cb, 100, NULL); // 100 ms delay
+
   neopixel_init();
 
   ESP_ERROR_CHECK(modbus_master_init());
@@ -68,6 +78,7 @@ void app_main(void) {
   ESP_ERROR_CHECK(modbus_master_start());
 
   xTaskCreate(light_sensor_task, "light_sensor", 4096, NULL, 5, NULL);
+  xTaskCreate(dht11_task, "dht11", 4096, NULL, 5, NULL);
 
   ESP_LOGI(TAG, "All sensors started.");
 }

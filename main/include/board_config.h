@@ -40,3 +40,7 @@
 #define MB_UART_RXD_PIN 17
 #define MB_UART_BAUD 9600
 #define MB_SLAVE_ADDR 4
+
+// DHT11 (GPIO5)
+#define DHT11_GPIO 3
+#define SENSOR_TYPE DHT_TYPE_DHT11

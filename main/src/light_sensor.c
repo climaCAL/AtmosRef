@@ -8,6 +8,7 @@
 #include "sky_cover.h"
 
 #include <inttypes.h>
+#include <math.h>
 
 #include "esp_log.h"
 #include "freertos/task.h"

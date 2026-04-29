@@ -9,10 +9,6 @@
 
 #include "esp_err.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /**
  * @brief Register the SEN0644 parameter descriptors with the shared
  *        Modbus master.
@@ -31,7 +27,3 @@ esp_err_t light_sensor_register(void);
  * Create this task after modbus_master_start() returns ESP_OK.
  */
 void light_sensor_task(void *arg);
-
-#ifdef __cplusplus
-}
-#endif

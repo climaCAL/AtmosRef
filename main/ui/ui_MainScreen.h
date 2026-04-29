@@ -19,12 +19,12 @@ extern lv_obj_t * ui_LblHeader;
 extern lv_obj_t * ui_Clock;
 extern lv_obj_t * ui_Content;
 extern lv_obj_t * ui_Graph;
-extern lv_obj_t * ui_SkyCover;
 extern lv_obj_t * ui_Temperature;
 extern lv_obj_t * ui_DewPoint;
 extern lv_obj_t * ui_Pressure;
 extern lv_obj_t * ui_Trend;
 extern lv_obj_t * ui_Weather;
+extern lv_obj_t * ui_SkyCover;
 extern void ui_event_DataTable(lv_event_t * e);
 extern lv_obj_t * ui_DataTable;
 extern lv_obj_t * ui_Col1;
@@ -44,9 +44,9 @@ extern lv_obj_t * ui_PressureVal;
 extern lv_obj_t * ui_TrendContainer;
 extern lv_obj_t * ui_TrendLbl;
 extern lv_obj_t * ui_TrendVal;
-extern lv_obj_t * ui_DewPointContainer;
-extern lv_obj_t * ui_DewPointLbl;
-extern lv_obj_t * ui_DewPointVal;
+extern lv_obj_t * ui_HumidityContainer;
+extern lv_obj_t * ui_HumidityLbl;
+extern lv_obj_t * ui_HumidityVal;
 // CUSTOM VARIABLES
 
 #ifdef __cplusplus
