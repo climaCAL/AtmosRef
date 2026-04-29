@@ -10,11 +10,11 @@
 #define BARB_LONG_LEN 20  // px  – full barb length (⊥ to staff)
 #define BARB_SHORT_LEN 10 // px  – half-barb length
 #define FLAG_BASE 8       // px  – half-width of flag base (triangle)
-#define CALM_R1 10        // px  – outer calm-circle radius
-#define CALM_R2 6         // px  – inner calm-circle radius
+#define CALM_R1 30        // px  – outer calm-circle radius
+#define CALM_R2 26        // px  – inner calm-circle radius
 #define LINE_WIDTH 2      // px  – stroke width
 
-#define BARB_SIDE (+1) // -1 = left side (NH standard); +1 = right
+#define BARB_SIDE (1) // -1 = left side (NH standard); +1 = right
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -38,22 +38,19 @@ static lv_obj_t *make_line(lv_obj_t *parent, lv_coord_t x1, lv_coord_t y1,
   return ln;
 }
 
-// Draw a filled triangle (flag)
-static void draw_flag(lv_obj_t *parent, float tip_x, float tip_y, float base_x,
-                      float base_y,               // midpoint of flag base
-                      float perp_x, float perp_y, // unit perp vector
-                      int base_half, lv_style_t *sty) {
-  // Triangle vertices:  tip, base+, base-
-  lv_coord_t bpx = (lv_coord_t)(base_x + perp_x * base_half);
-  lv_coord_t bpy = (lv_coord_t)(base_y + perp_y * base_half);
-  lv_coord_t bmx = (lv_coord_t)(base_x - perp_x * base_half);
-  lv_coord_t bmy = (lv_coord_t)(base_y - perp_y * base_half);
-  lv_coord_t tx = (lv_coord_t)tip_x;
-  lv_coord_t ty = (lv_coord_t)tip_y;
+// Draw a triangle (flag)
+static void draw_flag(lv_obj_t *parent, float x1, float y1, float x2, float y2,
+                      float x3, float y3, lv_style_t *sty) {
 
-  make_line(parent, tx, ty, bpx, bpy, sty);
-  make_line(parent, tx, ty, bmx, bmy, sty);
-  make_line(parent, bpx, bpy, bmx, bmy, sty);
+  // Convert to LVGL coordinates
+  lv_coord_t px1 = (lv_coord_t)x1, py1 = (lv_coord_t)y1;
+  lv_coord_t px2 = (lv_coord_t)x2, py2 = (lv_coord_t)y2;
+  lv_coord_t px3 = (lv_coord_t)x3, py3 = (lv_coord_t)y3;
+
+  // Outline the triangle
+  make_line(parent, px1, py1, px2, py2, sty); // Staff to Peak
+  make_line(parent, px2, py2, px3, py3, sty); // Peak back to Staff
+  make_line(parent, px3, py3, px1, py1, sty); // Close the base on the staff
 }
 
 // ---------------------------------------------------------------------------
@@ -147,20 +144,26 @@ void draw_wind_barb(float speed_kts, int direction_deg) {
 
   // Flags (triangles, filled, 50 kts each)
   for (int i = 0; i < flags; i++) {
-    // Base of flag is at current position; tip is one BARB_SPACING back
-    float base_cx = cx;
-    float base_cy = cy;
-    float tip_fx = cx + step_x; // one spacing toward station = tip
-    float tip_fy = cy + step_y;
+    // Vertex 1: Current position on the staff
+    float v1_x = cx;
+    float v1_y = cy;
 
-    draw_flag(parent, tip_fx, tip_fy, // triangle tip
-              base_cx, base_cy,       // base midpoint on staff
-              px, py,                 // perpendicular direction
-              FLAG_BASE, &s_line_style);
+    // Vertex 2: The "outer" peak of the flag (perpendicular to staff)
+    float v2_x = cx + (px * BARB_LONG_LEN * BARB_SIDE);
+    float v2_y = cy + (py * BARB_LONG_LEN * BARB_SIDE);
 
-    cx += step_x;
-    cy += step_y;
-    // Flags are drawn back-to-back; add an extra half-step gap after
+    // Vertex 3: The point where the flag connects back to the staff
+    float v3_x = cx + step_x;
+    float v3_y = cy + step_y;
+
+    // Draw the triangle
+    draw_flag(parent, v1_x, v1_y, v2_x, v2_y, v3_x, v3_y, &s_line_style);
+
+    // Move the cursor to the end of this flag (v3)
+    cx = v3_x;
+    cy = v3_y;
+
+    // Standard spacing: add a small gap before the next flag/barb
     cx += step_x * 0.5f;
     cy += step_y * 0.5f;
   }

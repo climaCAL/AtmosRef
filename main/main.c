@@ -46,7 +46,7 @@ static const char *TAG = "APP";
 // Entry point
 // ---------------------------------------------------------------------------
 static void wind_barb_timer_cb(lv_timer_t *t) {
-  draw_wind_barb(35.0f, 135);
+  draw_wind_barb(65.0f, 90);
   lv_timer_del(t);
 }
 
@@ -68,17 +68,18 @@ void app_main(void) {
   lvgl_port_unlock();
 
   lv_timer_create(wind_barb_timer_cb, 100, NULL); // 100 ms delay
+  /*
+    neopixel_init();
 
-  neopixel_init();
+    ESP_ERROR_CHECK(modbus_master_init());
 
-  ESP_ERROR_CHECK(modbus_master_init());
+    ESP_ERROR_CHECK(light_sensor_register());
 
-  ESP_ERROR_CHECK(light_sensor_register());
+    ESP_ERROR_CHECK(modbus_master_start());
 
-  ESP_ERROR_CHECK(modbus_master_start());
+    xTaskCreate(light_sensor_task, "light_sensor", 4096, NULL, 5, NULL);
+    xTaskCreate(dht11_task, "dht11", 4096, NULL, 5, NULL);
 
-  xTaskCreate(light_sensor_task, "light_sensor", 4096, NULL, 5, NULL);
-  xTaskCreate(dht11_task, "dht11", 4096, NULL, 5, NULL);
-
-  ESP_LOGI(TAG, "All sensors started.");
+    ESP_LOGI(TAG, "All sensors started.");
+  */
 }
