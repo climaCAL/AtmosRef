@@ -67,19 +67,18 @@ void app_main(void) {
   sky_cover_init();
   lvgl_port_unlock();
 
-  lv_timer_create(wind_barb_timer_cb, 100, NULL); // 100 ms delay
-  /*
-    neopixel_init();
+  // lv_timer_create(wind_barb_timer_cb, 100, NULL); // 100 ms delay
 
-    ESP_ERROR_CHECK(modbus_master_init());
+  neopixel_init();
 
-    ESP_ERROR_CHECK(light_sensor_register());
+  ESP_ERROR_CHECK(modbus_master_init());
 
-    ESP_ERROR_CHECK(modbus_master_start());
+  ESP_ERROR_CHECK(light_sensor_register());
 
-    xTaskCreate(light_sensor_task, "light_sensor", 4096, NULL, 5, NULL);
-    xTaskCreate(dht11_task, "dht11", 4096, NULL, 5, NULL);
+  ESP_ERROR_CHECK(modbus_master_start());
 
-    ESP_LOGI(TAG, "All sensors started.");
-  */
+  xTaskCreate(light_sensor_task, "light_sensor", 4096, NULL, 5, NULL);
+  xTaskCreate(dht11_task, "dht11", 4096, NULL, 5, NULL);
+
+  ESP_LOGI(TAG, "All sensors started.");
 }

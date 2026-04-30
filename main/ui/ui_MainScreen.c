@@ -8,7 +8,6 @@
 lv_obj_t * ui_MainScreen = NULL;
 lv_obj_t * ui_Header = NULL;
 lv_obj_t * ui_LblHeader = NULL;
-lv_obj_t * ui_Clock = NULL;
 lv_obj_t * ui_Content = NULL;
 lv_obj_t * ui_Graph = NULL;
 lv_obj_t * ui_Temperature = NULL;
@@ -17,6 +16,7 @@ lv_obj_t * ui_Pressure = NULL;
 lv_obj_t * ui_Trend = NULL;
 lv_obj_t * ui_Weather = NULL;
 lv_obj_t * ui_SkyCover = NULL;
+lv_obj_t * ui_Container5 = NULL;
 lv_obj_t * ui_DataTable = NULL;
 lv_obj_t * ui_Col1 = NULL;
 lv_obj_t * ui_WindContainer = NULL;
@@ -85,12 +85,6 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_align(ui_LblHeader, LV_ALIGN_CENTER);
     lv_label_set_text(ui_LblHeader, "STATION MODEL");
 
-    ui_Clock = lv_label_create(ui_Header);
-    lv_obj_set_width(ui_Clock, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_Clock, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_Clock, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Clock, "9:43");
-
     ui_Content = lv_obj_create(ui_MainScreen);
     lv_obj_remove_style_all(ui_Content);
     lv_obj_set_width(ui_Content, lv_pct(100));
@@ -103,7 +97,7 @@ void ui_MainScreen_screen_init(void)
     ui_Graph = lv_obj_create(ui_Content);
     lv_obj_remove_style_all(ui_Graph);
     lv_obj_set_width(ui_Graph, lv_pct(100));
-    lv_obj_set_height(ui_Graph, lv_pct(45));
+    lv_obj_set_height(ui_Graph, lv_pct(55));
     lv_obj_set_x(ui_Graph, -27);
     lv_obj_set_y(ui_Graph, 17);
     lv_obj_set_align(ui_Graph, LV_ALIGN_CENTER);
@@ -117,7 +111,7 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_x(ui_Temperature, -60);
     lv_obj_set_y(ui_Temperature, -30);
     lv_obj_set_align(ui_Temperature, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Temperature, "57");
+    lv_label_set_text(ui_Temperature, "Val");
 
     ui_DewPoint = lv_label_create(ui_Graph);
     lv_obj_set_width(ui_DewPoint, LV_SIZE_CONTENT);   /// 1
@@ -125,7 +119,7 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_x(ui_DewPoint, -60);
     lv_obj_set_y(ui_DewPoint, 30);
     lv_obj_set_align(ui_DewPoint, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DewPoint, "56");
+    lv_label_set_text(ui_DewPoint, "Val");
 
     ui_Pressure = lv_label_create(ui_Graph);
     lv_obj_set_width(ui_Pressure, LV_SIZE_CONTENT);   /// 1
@@ -133,7 +127,7 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_x(ui_Pressure, 60);
     lv_obj_set_y(ui_Pressure, -30);
     lv_obj_set_align(ui_Pressure, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Pressure, "107");
+    lv_label_set_text(ui_Pressure, "Val");
 
     ui_Trend = lv_label_create(ui_Graph);
     lv_obj_set_width(ui_Trend, LV_SIZE_CONTENT);   /// 1
@@ -158,6 +152,13 @@ void ui_MainScreen_screen_init(void)
     lv_arc_set_range(ui_SkyCover, 0, 360);
     lv_arc_set_value(ui_SkyCover, 0);
     lv_arc_set_bg_angles(ui_SkyCover, 0, 360);
+
+    ui_Container5 = lv_obj_create(ui_Graph);
+    lv_obj_remove_style_all(ui_Container5);
+    lv_obj_set_width(ui_Container5, 225);
+    lv_obj_set_height(ui_Container5, 225);
+    lv_obj_set_align(ui_Container5, LV_ALIGN_CENTER);
+    lv_obj_clear_flag(ui_Container5, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_DataTable = lv_obj_create(ui_Content);
     lv_obj_remove_style_all(ui_DataTable);
@@ -386,7 +387,6 @@ void ui_MainScreen_screen_destroy(void)
     ui_MainScreen = NULL;
     ui_Header = NULL;
     ui_LblHeader = NULL;
-    ui_Clock = NULL;
     ui_Content = NULL;
     ui_Graph = NULL;
     ui_Temperature = NULL;
@@ -395,6 +395,7 @@ void ui_MainScreen_screen_destroy(void)
     ui_Trend = NULL;
     ui_Weather = NULL;
     ui_SkyCover = NULL;
+    ui_Container5 = NULL;
     ui_DataTable = NULL;
     ui_Col1 = NULL;
     ui_WindContainer = NULL;

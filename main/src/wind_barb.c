@@ -1,4 +1,5 @@
 #include "../ui/ui.h"
+#include "draw/lv_draw_line.h"
 #include "lvgl_port.h"
 
 #include <math.h>
@@ -62,13 +63,14 @@ void draw_wind_barb(float speed_kts, int direction_deg) {
   lv_obj_t *parent = ui_Graph;
 
   // Centre of the widget
-  //   int x_center = (parent->coords.x1 + parent->coords.x2) / 2;
-  //   int y_center = (parent->coords.y1 + parent->coords.y2) / 2;
+  // int x_center = (ui_Container5->coords.x2 - parent->coords.x1) / 2;
+  // int y_center = (ui_Container5->coords.y2 - parent->coords.y1) / 2;
   int x_center = 160;
-  int y_center = 103;
+  int y_center = 125;
   printf("Drawing wind barb at center (%d, %d)\n", x_center, y_center);
-  printf("Widget coords: x1=%d, y1=%d, x2=%d, y2=%d\n", parent->coords.x1,
-         parent->coords.y1, parent->coords.x2, parent->coords.y2);
+  printf("Widget coords: x1=%d, y1=%d, x2=%d, y2=%d\n",
+         ui_Container5->coords.x1, ui_Container5->coords.y1,
+         ui_Container5->coords.x2, ui_Container5->coords.y2);
 
   // Shared line style
   static lv_style_t s_line_style;
