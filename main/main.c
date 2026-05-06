@@ -1,7 +1,7 @@
 #include "dht11.h"
 #include "display.h"
-#include "light_sensor.h"
 #include "lvgl_port.h"
+#include "mb_sensors.h"
 #include "modbus_master.h"
 #include "neopixel.h"
 #include "sky_cover.h"
@@ -9,13 +9,10 @@
 #include "ui/ui.h"
 #include "wind_barb.h"
 
+
 #include "esp_log.h"
 #include "freertos/task.h"
-#include "mbcontroller.h"
-#include "wind_sensors.h"
 #include <dht.h>
-#include <math.h>
-#include <stdio.h>
 
 static const char *TAG = "APP";
 

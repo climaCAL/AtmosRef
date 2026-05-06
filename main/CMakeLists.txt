@@ -8,7 +8,7 @@ idf_component_register(
         "src/neopixel.c"
         "src/lvgl_port.c"
         "src/modbus_master.c"
-        "src/light_sensor.c"
+        "src/mb_sensors.c"
         "src/sky_cover.c"
         "src/dht11.c"
         "src/wind_barb.c"

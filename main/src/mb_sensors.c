@@ -2,19 +2,19 @@
  * Sensors: Light (SEN0644), Wind Speed (SEN0483), Wind Direction (SEN0482)
  */
 
-#include "light_sensor.h"
+#include "mb_sensors.h"
 #include "board_config.h"
-#include "esp_modbus_common.h"
 #include "esp_modbus_master.h"
-#include "mbcontroller.h"
+#include "lvgl_port.h"
 #include "modbus_master.h"
 #include "sky_cover.h"
+#include "wind_barb.h"
 
 #include <inttypes.h>
-#include <math.h>
 #include <stdint.h>
 #include <sys/_intsup.h>
 
+#include "../ui/ui.h"
 #include "esp_log.h"
 #include "freertos/task.h"
 
@@ -41,6 +41,8 @@ static const char *TAG = "MODBUS_SENSORS";
 #define SPEED_SCALE 10.0
 #define ANGLE_SCALE 10.0
 #define HUM_SCALE 100.0
+
+#define M_S_TO_KNOT 1.943844
 
 // Polling interval
 #define DELAY_MS 1000
@@ -223,7 +225,8 @@ void modbus_polling_task(void *arg) {
     if (err == ESP_OK) {
       wind_dir_code = raw;
       const char *dir = (raw < 16) ? dir16_str[raw] : "???";
-      ESP_LOGI(TAG, "[SEN0482] Direction   : %s (index %u)", dir, raw);
+      ESP_LOGI(TAG, "[SEN0482] Direction   : %s (index %u)", dir,
+               wind_dir_code);
     }
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
 
@@ -231,8 +234,8 @@ void modbus_polling_task(void *arg) {
     err = read_register(handle, CID_SEN0483_SPEED, &raw);
     if (err == ESP_OK) {
       wind_speed = raw / 10.0f;
-      ESP_LOGI(TAG, "[SEN0483] Vit. vent   : %.1f m/s (%.1f km/h)", wind_speed,
-               wind_speed * 3.6f);
+      ESP_LOGI(TAG, "[SEN0483] Vit. vent   : %.1f m/s (%.1f km/h), %.1f knots",
+               wind_speed, wind_speed * 3.6f, wind_speed * M_S_TO_KNOT);
     }
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
 
@@ -249,7 +252,37 @@ void modbus_polling_task(void *arg) {
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
 
     // Mise à jour UI
-    sky_cover_update_from_lux(lux);
+
+    // Temp & Hum
+    char t_buf[16], h_buf[16];
+    snprintf(t_buf, sizeof(t_buf), "%.1f °C", temp);
+    snprintf(h_buf, sizeof(h_buf), "%.1f %%", hum);
+    lvgl_port_lock();
+    lv_label_set_text(ui_TemperatureVal, t_buf);
+    lv_label_set_text(ui_Temperature, t_buf);
+    lv_label_set_text(ui_HumidityVal, h_buf);
+    lvgl_port_unlock();
+
+    // Wind
+    char w_buf[16];
+    char dir_buf[16];
+    char angle_buf[16];
+    snprintf(w_buf, sizeof(w_buf), "%.1f km/h", wind_speed * 3.6f);
+    snprintf(dir_buf, sizeof(dir_buf), "%s",
+             (wind_dir_code >= 0 && wind_dir_code < 16)
+                 ? dir16_str[wind_dir_code]
+                 : "???");
+    snprintf(angle_buf, sizeof(angle_buf), "%.1f °", wind_dir_angle);
+    lvgl_port_lock();
+    lv_label_set_text(ui_WindVal, w_buf);
+    lv_label_set_text(ui_WindDirVal, dir_buf);
+    lv_label_set_text(ui_WindAngleVal, angle_buf);
+    lvgl_port_unlock();
+
+    // draw_wind_barb(wind_speed * M_S_TO_KNOT, wind_dir_angle);
+
+    // Lux
+    // sky_cover_update_from_lux(lux);
 
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
   }

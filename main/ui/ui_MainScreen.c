@@ -29,12 +29,12 @@ lv_obj_t * ui_TemperatureContainer = NULL;
 lv_obj_t * ui_TemperatureLbl = NULL;
 lv_obj_t * ui_TemperatureVal = NULL;
 lv_obj_t * ui_Col2 = NULL;
-lv_obj_t * ui_PressureContainer = NULL;
-lv_obj_t * ui_PressureLbl = NULL;
-lv_obj_t * ui_PressureVal = NULL;
-lv_obj_t * ui_TrendContainer = NULL;
-lv_obj_t * ui_TrendLbl = NULL;
-lv_obj_t * ui_TrendVal = NULL;
+lv_obj_t * ui_Wind2Container = NULL;
+lv_obj_t * ui_WindDirLbl = NULL;
+lv_obj_t * ui_WindDirVal = NULL;
+lv_obj_t * ui_Wind3Container = NULL;
+lv_obj_t * ui_WindAngleLbl = NULL;
+lv_obj_t * ui_WindAngleVal = NULL;
 lv_obj_t * ui_HumidityContainer = NULL;
 lv_obj_t * ui_HumidityLbl = NULL;
 lv_obj_t * ui_HumidityVal = NULL;
@@ -83,7 +83,7 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_width(ui_LblHeader, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_LblHeader, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_LblHeader, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_LblHeader, "STATION MODEL");
+    lv_label_set_text(ui_LblHeader, "ATMOSREF");
 
     ui_Content = lv_obj_create(ui_MainScreen);
     lv_obj_remove_style_all(ui_Content);
@@ -281,67 +281,67 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_flex_align(ui_Col2, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_clear_flag(ui_Col2, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
-    ui_PressureContainer = lv_obj_create(ui_Col2);
-    lv_obj_remove_style_all(ui_PressureContainer);
-    lv_obj_set_width(ui_PressureContainer, lv_pct(100));
-    lv_obj_set_height(ui_PressureContainer, lv_pct(33));
-    lv_obj_set_align(ui_PressureContainer, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_PressureContainer, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_PressureContainer, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_clear_flag(ui_PressureContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_PressureContainer, lv_color_hex(0xF5F3F4), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_PressureContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_PressureContainer, lv_color_hex(0xD3D3D3), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_PressureContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_width(ui_PressureContainer, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_PressureContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_PressureContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_PressureContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_PressureContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Wind2Container = lv_obj_create(ui_Col2);
+    lv_obj_remove_style_all(ui_Wind2Container);
+    lv_obj_set_width(ui_Wind2Container, lv_pct(100));
+    lv_obj_set_height(ui_Wind2Container, lv_pct(33));
+    lv_obj_set_align(ui_Wind2Container, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_Wind2Container, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_Wind2Container, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_clear_flag(ui_Wind2Container, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_Wind2Container, lv_color_hex(0xF5F3F4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_Wind2Container, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_Wind2Container, lv_color_hex(0xD3D3D3), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_Wind2Container, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_Wind2Container, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_Wind2Container, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_Wind2Container, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_Wind2Container, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_Wind2Container, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_PressureLbl = lv_label_create(ui_PressureContainer);
-    lv_obj_set_width(ui_PressureLbl, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_PressureLbl, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_PressureLbl, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_PressureLbl, "Pression");
+    ui_WindDirLbl = lv_label_create(ui_Wind2Container);
+    lv_obj_set_width(ui_WindDirLbl, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_WindDirLbl, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_WindDirLbl, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_WindDirLbl, "Direction - Vent");
 
-    ui_PressureVal = lv_label_create(ui_PressureContainer);
-    lv_obj_set_width(ui_PressureVal, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_PressureVal, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_PressureVal, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_PressureVal, "Valeur");
-    lv_obj_set_style_text_font(ui_PressureVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_WindDirVal = lv_label_create(ui_Wind2Container);
+    lv_obj_set_width(ui_WindDirVal, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_WindDirVal, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_WindDirVal, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_WindDirVal, "Valeur");
+    lv_obj_set_style_text_font(ui_WindDirVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_TrendContainer = lv_obj_create(ui_Col2);
-    lv_obj_remove_style_all(ui_TrendContainer);
-    lv_obj_set_width(ui_TrendContainer, lv_pct(100));
-    lv_obj_set_height(ui_TrendContainer, lv_pct(33));
-    lv_obj_set_align(ui_TrendContainer, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_TrendContainer, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_TrendContainer, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_clear_flag(ui_TrendContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_TrendContainer, lv_color_hex(0xF5F3F4), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TrendContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_TrendContainer, lv_color_hex(0xD3D3D3), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_TrendContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_width(ui_TrendContainer, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_TrendContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_TrendContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_TrendContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_TrendContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_Wind3Container = lv_obj_create(ui_Col2);
+    lv_obj_remove_style_all(ui_Wind3Container);
+    lv_obj_set_width(ui_Wind3Container, lv_pct(100));
+    lv_obj_set_height(ui_Wind3Container, lv_pct(33));
+    lv_obj_set_align(ui_Wind3Container, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_Wind3Container, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_Wind3Container, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_clear_flag(ui_Wind3Container, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_Wind3Container, lv_color_hex(0xF5F3F4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_Wind3Container, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_Wind3Container, lv_color_hex(0xD3D3D3), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_Wind3Container, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_Wind3Container, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_Wind3Container, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_Wind3Container, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_Wind3Container, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_Wind3Container, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_TrendLbl = lv_label_create(ui_TrendContainer);
-    lv_obj_set_width(ui_TrendLbl, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_TrendLbl, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_TrendLbl, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_TrendLbl, "Tendance");
+    ui_WindAngleLbl = lv_label_create(ui_Wind3Container);
+    lv_obj_set_width(ui_WindAngleLbl, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_WindAngleLbl, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_WindAngleLbl, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_WindAngleLbl, "Angle - Vent");
 
-    ui_TrendVal = lv_label_create(ui_TrendContainer);
-    lv_obj_set_width(ui_TrendVal, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_TrendVal, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_TrendVal, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_TrendVal, "Valeur");
-    lv_obj_set_style_text_font(ui_TrendVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_WindAngleVal = lv_label_create(ui_Wind3Container);
+    lv_obj_set_width(ui_WindAngleVal, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_WindAngleVal, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_WindAngleVal, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_WindAngleVal, "Valeur");
+    lv_obj_set_style_text_font(ui_WindAngleVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_HumidityContainer = lv_obj_create(ui_Col2);
     lv_obj_remove_style_all(ui_HumidityContainer);
@@ -408,12 +408,12 @@ void ui_MainScreen_screen_destroy(void)
     ui_TemperatureLbl = NULL;
     ui_TemperatureVal = NULL;
     ui_Col2 = NULL;
-    ui_PressureContainer = NULL;
-    ui_PressureLbl = NULL;
-    ui_PressureVal = NULL;
-    ui_TrendContainer = NULL;
-    ui_TrendLbl = NULL;
-    ui_TrendVal = NULL;
+    ui_Wind2Container = NULL;
+    ui_WindDirLbl = NULL;
+    ui_WindDirVal = NULL;
+    ui_Wind3Container = NULL;
+    ui_WindAngleLbl = NULL;
+    ui_WindAngleVal = NULL;
     ui_HumidityContainer = NULL;
     ui_HumidityLbl = NULL;
     ui_HumidityVal = NULL;
