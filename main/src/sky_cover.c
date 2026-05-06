@@ -202,7 +202,7 @@ void sky_cover_draw(sky_cover_t cover) {
   draw_symbol(ui_SkyCover, cover);
 }
 
-void sky_cover_update_from_lux(double lux) {
+void sky_cover_update_from_lux(float lux) {
   char buf[32];
   snprintf(buf, sizeof(buf), "%.1f lx", lux);
 

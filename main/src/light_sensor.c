@@ -1,120 +1,256 @@
 /*
- * DFRobot SEN0644 illuminance sensor (Modbus RTU)
+ * Sensors: Light (SEN0644), Wind Speed (SEN0483), Wind Direction (SEN0482)
  */
 
 #include "light_sensor.h"
 #include "board_config.h"
+#include "esp_modbus_common.h"
+#include "esp_modbus_master.h"
+#include "mbcontroller.h"
 #include "modbus_master.h"
 #include "sky_cover.h"
 
 #include <inttypes.h>
 #include <math.h>
+#include <stdint.h>
+#include <sys/_intsup.h>
 
 #include "esp_log.h"
 #include "freertos/task.h"
 
-static const char *TAG = "LIGHT_SENSOR";
+static const char *TAG = "MODBUS_SENSORS";
 
-// SEN0644 register addresses
-#define REG_LUX_HIGH 2 // High 16 bits of illuminance
-#define REG_LUX_LOW 3  // Low  16 bits of illuminance
+// Register addresses
+// SEN0644
+#define REG_LUX_HIGH 2
+#define REG_LUX_LOW 3
+
+// SEN0483
+#define REG_SPEED 0
+
+// SEN0482
+#define REG_DIR_CODE 1
+#define REG_DIR_ANGLE 0
+
+// Hum and Temp
+#define REG_TEMP 1
+#define REG_HUM 0
+
+// Scaling factors
+#define LUX_SCALE_FACTOR 1000.0
+#define SPEED_SCALE 10.0
+#define ANGLE_SCALE 10.0
+#define HUM_SCALE 100.0
 
 // Polling interval
-#define POLL_INTERVAL_MS 100
+#define DELAY_MS 1000
 
-// Raw lux value is scaled by 1000 by the sensor
-#define LUX_SCALE_FACTOR 1000.0
+// 16-point compass labels
+static const char *dir16_str[] = {"N",  "NNE", "NE", "ENE", "E",  "ESE",
+                                  "SE", "SSE", "S",  "SSO", "SO", "OSO",
+                                  "O",  "ONO", "NO", "NNO"};
 
-// CID assignements
-typedef enum {
-  CID_LUX_HIGH = 0,
-  CID_LUX_LOW,
-  CID_LIGHT_COUNT,
-} light_cid_t;
-
-// Parameter storage
-typedef struct {
-  uint16_t lux_high;
-  uint16_t lux_low;
-} light_reg_params_t;
-
-static light_reg_params_t s_regs = {0};
-
-// Parameter descriptor table (sensor-private)
-static const mb_parameter_descriptor_t s_descriptors[] = {
+// Parameter descriptor table
+static const mb_parameter_descriptor_t sensor_dict[] = {
+    // CID_SEN0438_TEMP
     {
-        .cid = CID_LUX_HIGH,
-        .param_key = "Lux_High",
+        .cid = CID_SEN0438_TEMP,
+        .param_key = "Temp_Raw",
         .param_units = "raw",
-        .mb_slave_addr = MB_SLAVE_ADDR,
-        .mb_param_type = MB_PARAM_HOLDING,
-        .mb_reg_start = REG_LUX_HIGH,
+        .mb_slave_addr = MB_TEMP_HUM_ADDR,
+        .mb_param_type = MB_PARAM_READ,
+        .mb_reg_start = REG_TEMP,
         .mb_size = 1,
-        .param_offset = offsetof(light_reg_params_t, lux_high),
+        .param_offset = 0,
+        .param_type = PARAM_TYPE_U16,
+        .param_size = 2,
+        .param_opts = {{0, 3599, 0}},
+        .access = PAR_PERMS_READ,
+    },
+    // CID_SEN0438_HUMIDITY
+    {
+        .cid = CID_SEN0438_HUMIDITY,
+        .param_key = "Hum_Raw",
+        .param_units = "raw",
+        .mb_slave_addr = MB_TEMP_HUM_ADDR,
+        .mb_param_type = MB_PARAM_READ,
+        .mb_reg_start = REG_HUM,
+        .mb_size = 1,
+        .param_offset = 0,
+        .param_type = PARAM_TYPE_U16,
+        .param_size = 2,
+        .param_opts = {{0, 3599, 0}},
+        .access = PAR_PERMS_READ,
+    },
+    // CID_SEN0482_ANGLE
+    {
+        .cid = CID_SEN0482_ANGLE,
+        .param_key = "Wind_Dir_Angle",
+        .param_units = "raw",
+        .mb_slave_addr = MB_WIND_DIR_ADDR,
+        .mb_param_type = MB_PARAM_READ,
+        .mb_reg_start = REG_DIR_ANGLE,
+        .mb_size = 1,
+        .param_offset = 0,
+        .param_type = PARAM_TYPE_U16,
+        .param_size = 2,
+        .param_opts = {{0, 3599, 0}},
+        .access = PAR_PERMS_READ,
+    },
+    // CID_SEN0482_DIR16
+    {
+        .cid = CID_SEN0482_DIR16,
+        .param_key = "Wind_Dir_Code",
+        .param_units = "0-15",
+        .mb_slave_addr = MB_WIND_DIR_ADDR,
+        .mb_param_type = MB_PARAM_READ,
+        .mb_reg_start = REG_DIR_CODE,
+        .mb_size = 1,
+        .param_offset = 0,
+        .param_type = PARAM_TYPE_U16,
+        .param_size = 2,
+        .param_opts = {{0, 15, 0}},
+        .access = PAR_PERMS_READ,
+    },
+    // CID_SEN0483_SPEED
+    {
+        .cid = CID_SEN0483_SPEED,
+        .param_key = "Wind_Speed",
+        .param_units = "raw",
+        .mb_slave_addr = MB_WIND_SPEED_ADDR,
+        .mb_param_type = MB_PARAM_READ,
+        .mb_reg_start = REG_SPEED,
+        .mb_size = 1,
+        .param_offset = 0,
         .param_type = PARAM_TYPE_U16,
         .param_size = 2,
         .param_opts = {{0, 0xFFFF, 0}},
         .access = PAR_PERMS_READ,
     },
-    {
-        .cid = CID_LUX_LOW,
-        .param_key = "Lux_Low",
-        .param_units = "raw",
-        .mb_slave_addr = MB_SLAVE_ADDR,
-        .mb_param_type = MB_PARAM_HOLDING,
-        .mb_reg_start = REG_LUX_LOW,
-        .mb_size = 1,
-        .param_offset = offsetof(light_reg_params_t, lux_low),
-        .param_type = PARAM_TYPE_U16,
-        .param_size = 2,
-        .param_opts = {{0, 0xFFFF, 0}},
-        .access = PAR_PERMS_READ,
-    },
+    // CID_SEN0644_LUX_HI (registre 0x0002)
+    {.cid = CID_SEN0644_LUX_HI,
+     .param_key = "LUX_HI",
+     .param_units = "raw",
+     .mb_slave_addr = MB_LIGHT_ADDR,
+     .mb_param_type = MB_PARAM_READ,
+     .mb_reg_start = 0x0002,
+     .mb_size = 1,
+     .param_offset = 0,
+     .param_type = PARAM_TYPE_U16,
+     .param_size = 2,
+     .access = PAR_PERMS_READ},
+    // CID_SEN0644_LUX_LO (registre 0x0003)
+    {.cid = CID_SEN0644_LUX_LO,
+     .param_key = "LUX_LO",
+     .param_units = "raw",
+     .mb_slave_addr = MB_LIGHT_ADDR,
+     .mb_param_type = MB_PARAM_READ,
+     .mb_reg_start = 0x0003,
+     .mb_size = 1,
+     .param_offset = 0,
+     .param_type = PARAM_TYPE_U16,
+     .param_size = 2,
+     .access = PAR_PERMS_READ},
 };
 
 /* ------------------------------------------------------------------
  * Public API
  * ------------------------------------------------------------------ */
 
-esp_err_t light_sensor_register(void) {
-  return modbus_master_register(s_descriptors, sizeof(s_descriptors) /
-                                                   sizeof(s_descriptors[0]));
+esp_err_t sensors_register(void) {
+  return modbus_master_register(sensor_dict, CID_MAX);
 }
 
-void light_sensor_task(void *arg) {
-  void *handle = modbus_master_get_handle();
-  uint8_t type = 0;
+esp_err_t read_register(void *mb_handle, sensor_cid_t cid,
+                        uint16_t *out_value) {
+  uint8_t type;
+  const mb_parameter_descriptor_t *desc = NULL;
+  esp_err_t err = mbc_master_get_cid_info(mb_handle, (uint16_t)cid, &desc);
+  if (err != ESP_OK) {
+    ESP_LOGE(TAG, "CID %d invalide : %s", cid, esp_err_to_name(err));
+    return err;
+  }
+
+  err = mbc_master_get_parameter(mb_handle, (uint16_t)cid, (uint8_t *)out_value,
+                                 &type);
+  if (err != ESP_OK) {
+    ESP_LOGW(TAG, "Lecture CID %d ('%s') échouée : %s", cid,
+             sensor_dict[cid].param_key, esp_err_to_name(err));
+  }
+  return err;
+}
+
+void modbus_polling_task(void *arg) {
+  uint16_t raw = 0;
+
+  float temp = -1.0;
+  float hum = -1.0;
+  float wind_dir_angle = -1.0;
+  int wind_dir_code = -1;
+  float wind_speed = -1.0;
+  float lux = -1.0;
+
   esp_err_t err;
+  void *handle = modbus_master_get_handle();
 
   while (1) {
-    double lux = -1.0;
+    ESP_LOGI(TAG, "----- Lecture capteurs -----");
 
-    err = mbc_master_get_parameter(handle, CID_LUX_HIGH,
-                                   (uint8_t *)&s_regs.lux_high, &type);
-    if (err != ESP_OK) {
-      ESP_LOGE(TAG, "Read Lux_High failed: 0x%x (%s)", (int)err,
-               esp_err_to_name(err));
-      goto next_cycle;
+    // SEN0438 : Température & Humidité
+    err = read_register(handle, CID_SEN0438_TEMP, &raw);
+    if (err == ESP_OK) {
+      temp = raw / 10.0f;
+      ESP_LOGI(TAG, "[SEN0438] Température : %.1f °C", temp);
     }
+    vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
 
-    err = mbc_master_get_parameter(handle, CID_LUX_LOW,
-                                   (uint8_t *)&s_regs.lux_low, &type);
-    if (err != ESP_OK) {
-      ESP_LOGE(TAG, "Read Lux_Low failed: 0x%x (%s)", (int)err,
-               esp_err_to_name(err));
-      goto next_cycle;
+    err = read_register(handle, CID_SEN0438_HUMIDITY, &raw);
+    if (err == ESP_OK) {
+      hum = raw / 10.0f;
+      ESP_LOGI(TAG, "[SEN0438] Humidité    : %.1f %%RH", hum);
     }
+    vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
 
-    {
-      // Combine both 16-bit halves into a 32-bit raw value, then scale.
-      uint32_t raw =
-          ((uint32_t)s_regs.lux_high << 16) | (uint32_t)s_regs.lux_low;
-      lux = raw / LUX_SCALE_FACTOR;
-      ESP_LOGI(TAG, "Illuminance: %.3f lux  (raw=0x%08" PRIx32 ")", lux, raw);
+    // SEN0482 : Direction du vent
+    err = read_register(handle, CID_SEN0482_ANGLE, &raw);
+    if (err == ESP_OK) {
+      wind_dir_angle = raw / 10.0f;
+      ESP_LOGI(TAG, "[SEN0482] Angle vent  : %.1f °", wind_dir_angle);
     }
+    vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
 
-  next_cycle:
+    err = read_register(handle, CID_SEN0482_DIR16, &raw);
+    if (err == ESP_OK) {
+      wind_dir_code = raw;
+      const char *dir = (raw < 16) ? dir16_str[raw] : "???";
+      ESP_LOGI(TAG, "[SEN0482] Direction   : %s (index %u)", dir, raw);
+    }
+    vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
+
+    // SEN0483 : Vitesse du vent
+    err = read_register(handle, CID_SEN0483_SPEED, &raw);
+    if (err == ESP_OK) {
+      wind_speed = raw / 10.0f;
+      ESP_LOGI(TAG, "[SEN0483] Vit. vent   : %.1f m/s (%.1f km/h)", wind_speed,
+               wind_speed * 3.6f);
+    }
+    vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
+
+    // SEN0644 : Luminosité (uint32 sur 2 registres, /1000 -> lux)
+    uint16_t lux_hi = 0, lux_lo = 0;
+    esp_err_t err_hi = read_register(handle, CID_SEN0644_LUX_HI, &lux_hi);
+    esp_err_t err_lo = read_register(handle, CID_SEN0644_LUX_LO, &lux_lo);
+    if (err_hi == ESP_OK && err_lo == ESP_OK) {
+      uint32_t lux_raw = ((uint32_t)lux_hi << 16) | lux_lo;
+      lux = lux_raw / 1000.0f;
+      ESP_LOGI(TAG, "[SEN0644] Luminosité  : %.3f lux", lux);
+      sky_cover_update_from_lux(lux);
+    }
+    vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
+
+    // Mise à jour UI
     sky_cover_update_from_lux(lux);
-    vTaskDelay(pdMS_TO_TICKS(POLL_INTERVAL_MS));
+
+    vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
   }
 }

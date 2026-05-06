@@ -11,6 +11,8 @@
 
 #include "esp_log.h"
 #include "freertos/task.h"
+#include "mbcontroller.h"
+#include "wind_sensors.h"
 #include <dht.h>
 #include <math.h>
 #include <stdio.h>
@@ -72,13 +74,20 @@ void app_main(void) {
   neopixel_init();
 
   ESP_ERROR_CHECK(modbus_master_init());
-
-  ESP_ERROR_CHECK(light_sensor_register());
-
+  ESP_ERROR_CHECK(sensors_register());
   ESP_ERROR_CHECK(modbus_master_start());
 
-  xTaskCreate(light_sensor_task, "light_sensor", 4096, NULL, 5, NULL);
-  xTaskCreate(dht11_task, "dht11", 4096, NULL, 5, NULL);
+  // ESP_ERROR_CHECK(mbc_master_set_descriptor(sensor_dict, DICT_SIZE));
 
-  ESP_LOGI(TAG, "All sensors started.");
+  ESP_LOGI(TAG, "Modbus RTU initialisé — démarrage du polling...");
+
+  xTaskCreate(modbus_polling_task, "mb_poll", 4096, NULL, 5, NULL);
+
+  // xTaskCreate(sensors_task, "sensors", 4096, NULL, 5, NULL);
+
+  // xTaskCreate(wind_sensor_task, "wind_sensor", 4096, NULL, 5, NULL);
+  // xTaskCreate(temp_hum_sensor_task, "temp_hum_sensor", 4096, NULL, 5, NULL);
+  // xTaskCreate(dht11_task, "dht11", 4096, NULL, 5, NULL);
+
+  // ESP_LOGI(TAG, "All sensors started.");
 }

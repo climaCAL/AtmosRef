@@ -39,7 +39,12 @@
 #define MB_UART_TXD_PIN 16
 #define MB_UART_RXD_PIN 17
 #define MB_UART_BAUD 9600
-#define MB_SLAVE_ADDR 4
+
+// Sensor Modbus addresses
+#define MB_TEMP_HUM_ADDR 1   // SEN0438 (Température & Humidité)
+#define MB_WIND_DIR_ADDR 2   // SEN0482 (Direction du vent)
+#define MB_WIND_SPEED_ADDR 3 // SEN0483 (Vitesse du vent)
+#define MB_LIGHT_ADDR 4      // SEN0644 (Luminosité)
 
 // DHT11 (GPIO5)
 #define DHT11_GPIO 3
