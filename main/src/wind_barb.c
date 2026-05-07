@@ -1,9 +1,12 @@
-#include "../ui/ui.h"
 #include "draw/lv_draw_line.h"
+#include "esp_log.h"
 #include "lvgl_port.h"
+#include "ui.h"
 
 #include <math.h>
 #include <stdio.h>
+
+static const char *TAG = "WIND_BARB";
 
 // Geometry
 #define STAFF_LENGTH 60   // px  – length of the main staff
@@ -11,8 +14,7 @@
 #define BARB_LONG_LEN 20  // px  – full barb length (⊥ to staff)
 #define BARB_SHORT_LEN 10 // px  – half-barb length
 #define FLAG_BASE 8       // px  – half-width of flag base (triangle)
-#define CALM_R1 30        // px  – outer calm-circle radius
-#define CALM_R2 26        // px  – inner calm-circle radius
+#define CALM_R1 35        // px  – calm-circle radius
 #define LINE_WIDTH 2      // px  – stroke width
 
 #define BARB_SIDE (1) // -1 = left side (NH standard); +1 = right
@@ -20,6 +22,13 @@
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+// Callback to free allocated points when the line object is deleted
+static void line_delete_cb(lv_event_t *e) {
+  lv_point_t *pts = (lv_point_t *)lv_event_get_user_data(e);
+  if (pts) {
+    lv_mem_free(pts);
+  }
+}
 
 // Draw a 2-point line on a widget parent using raw lv_line
 static lv_obj_t *make_line(lv_obj_t *parent, lv_coord_t x1, lv_coord_t y1,
@@ -36,6 +45,10 @@ static lv_obj_t *make_line(lv_obj_t *parent, lv_coord_t x1, lv_coord_t y1,
   lv_obj_t *ln = lv_line_create(parent);
   lv_line_set_points(ln, pts, 2);
   lv_obj_add_style(ln, sty, 0);
+
+  lv_obj_add_event_cb(ln, line_delete_cb, LV_EVENT_DELETE,
+                      pts); // Free points when line is deleted
+
   return ln;
 }
 
@@ -59,18 +72,14 @@ static void draw_flag(lv_obj_t *parent, float x1, float y1, float x2, float y2,
 // ---------------------------------------------------------------------------
 
 void draw_wind_barb(float speed_kts, int direction_deg) {
-
-  lv_obj_t *parent = ui_Graph;
+  lv_obj_clean(ui_WindBarbContainer); // Clear previous drawing
+  lv_obj_t *parent = ui_WindBarbContainer;
 
   // Centre of the widget
-  // int x_center = (ui_Container5->coords.x2 - parent->coords.x1) / 2;
-  // int y_center = (ui_Container5->coords.y2 - parent->coords.y1) / 2;
-  int x_center = 160;
-  int y_center = 125;
-  printf("Drawing wind barb at center (%d, %d)\n", x_center, y_center);
-  printf("Widget coords: x1=%d, y1=%d, x2=%d, y2=%d\n",
-         ui_Container5->coords.x1, ui_Container5->coords.y1,
-         ui_Container5->coords.x2, ui_Container5->coords.y2);
+  lv_coord_t w = lv_obj_get_content_width(parent);
+  lv_coord_t h = lv_obj_get_content_height(parent);
+  int x_center = w / 2;
+  int y_center = h / 2;
 
   // Shared line style
   static lv_style_t s_line_style;
@@ -95,15 +104,6 @@ void draw_wind_barb(float speed_kts, int direction_deg) {
     lv_obj_set_style_border_width(c1, LINE_WIDTH, 0);
     lv_obj_clear_flag(c1, LV_OBJ_FLAG_SCROLLABLE);
 
-    // Inner circle
-    lv_obj_t *c2 = lv_obj_create(parent);
-    lv_obj_set_size(c2, CALM_R2 * 2, CALM_R2 * 2);
-    lv_obj_set_pos(c2, x_center - CALM_R2, y_center - CALM_R2);
-    lv_obj_set_style_radius(c2, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_opa(c2, LV_OPA_TRANSP, 0);
-    lv_obj_set_style_border_color(c2, lv_palette_main(LV_PALETTE_BLUE), 0);
-    lv_obj_set_style_border_width(c2, LINE_WIDTH, 0);
-    lv_obj_clear_flag(c2, LV_OBJ_FLAG_SCROLLABLE);
     return;
   }
 
@@ -113,8 +113,8 @@ void draw_wind_barb(float speed_kts, int direction_deg) {
   int lbarbs = (speed % 50) / 10; // each long barb = 10 kts
   int sbarbs = (speed % 10) / 5;  // short barb  =  5 kts
 
-  printf("Wind barb: %.1f kts -> %d flags, %d long, %d short\n", speed_kts,
-         flags, lbarbs, sbarbs);
+  ESP_LOGI(TAG, "Wind barb: %.1f kts -> %d flags, %d long, %d short\n",
+           speed_kts, flags, lbarbs, sbarbs);
 
   // Staff direction
   float angle_rad = (float)(direction_deg) * (float)M_PI / 180.0f;

@@ -14,9 +14,9 @@
 #include <stdint.h>
 #include <sys/_intsup.h>
 
-#include "../ui/ui.h"
 #include "esp_log.h"
 #include "freertos/task.h"
+#include "ui.h"
 
 static const char *TAG = "MODBUS_SENSORS";
 
@@ -37,12 +37,14 @@ static const char *TAG = "MODBUS_SENSORS";
 #define REG_HUM 0
 
 // Scaling factors
-#define LUX_SCALE_FACTOR 1000.0
-#define SPEED_SCALE 10.0
-#define ANGLE_SCALE 10.0
-#define HUM_SCALE 100.0
+#define TEMP_SCALE 10.0f
+#define HUM_SCALE 10.0f
+#define ANGLE_SCALE 10.0f
+#define SPEED_SCALE 10.0f
+#define LUX_SCALE_FACTOR 1000.0f
 
-#define M_S_TO_KNOT 1.943844
+#define M_S_TO_KNOT 1.943844f
+#define M_S_TO_KMH 3.6f
 
 // Polling interval
 #define DELAY_MS 1000
@@ -135,7 +137,7 @@ static const mb_parameter_descriptor_t sensor_dict[] = {
      .param_units = "raw",
      .mb_slave_addr = MB_LIGHT_ADDR,
      .mb_param_type = MB_PARAM_READ,
-     .mb_reg_start = 0x0002,
+     .mb_reg_start = REG_LUX_HIGH,
      .mb_size = 1,
      .param_offset = 0,
      .param_type = PARAM_TYPE_U16,
@@ -147,7 +149,7 @@ static const mb_parameter_descriptor_t sensor_dict[] = {
      .param_units = "raw",
      .mb_slave_addr = MB_LIGHT_ADDR,
      .mb_param_type = MB_PARAM_READ,
-     .mb_reg_start = 0x0003,
+     .mb_reg_start = REG_LUX_LOW,
      .mb_size = 1,
      .param_offset = 0,
      .param_type = PARAM_TYPE_U16,
@@ -163,8 +165,8 @@ esp_err_t sensors_register(void) {
   return modbus_master_register(sensor_dict, CID_MAX);
 }
 
-esp_err_t read_register(void *mb_handle, sensor_cid_t cid,
-                        uint16_t *out_value) {
+static esp_err_t read_register(void *mb_handle, sensor_cid_t cid,
+                               uint16_t *out_value) {
   uint8_t type;
   const mb_parameter_descriptor_t *desc = NULL;
   esp_err_t err = mbc_master_get_cid_info(mb_handle, (uint16_t)cid, &desc);
@@ -201,14 +203,14 @@ void modbus_polling_task(void *arg) {
     // SEN0438 : Température & Humidité
     err = read_register(handle, CID_SEN0438_TEMP, &raw);
     if (err == ESP_OK) {
-      temp = raw / 10.0f;
+      temp = raw / TEMP_SCALE;
       ESP_LOGI(TAG, "[SEN0438] Température : %.1f °C", temp);
     }
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
 
     err = read_register(handle, CID_SEN0438_HUMIDITY, &raw);
     if (err == ESP_OK) {
-      hum = raw / 10.0f;
+      hum = raw / HUM_SCALE;
       ESP_LOGI(TAG, "[SEN0438] Humidité    : %.1f %%RH", hum);
     }
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
@@ -216,7 +218,7 @@ void modbus_polling_task(void *arg) {
     // SEN0482 : Direction du vent
     err = read_register(handle, CID_SEN0482_ANGLE, &raw);
     if (err == ESP_OK) {
-      wind_dir_angle = raw / 10.0f;
+      wind_dir_angle = raw / ANGLE_SCALE;
       ESP_LOGI(TAG, "[SEN0482] Angle vent  : %.1f °", wind_dir_angle);
     }
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
@@ -233,9 +235,9 @@ void modbus_polling_task(void *arg) {
     // SEN0483 : Vitesse du vent
     err = read_register(handle, CID_SEN0483_SPEED, &raw);
     if (err == ESP_OK) {
-      wind_speed = raw / 10.0f;
+      wind_speed = raw / SPEED_SCALE;
       ESP_LOGI(TAG, "[SEN0483] Vit. vent   : %.1f m/s (%.1f km/h), %.1f knots",
-               wind_speed, wind_speed * 3.6f, wind_speed * M_S_TO_KNOT);
+               wind_speed, wind_speed * M_S_TO_KMH, wind_speed * M_S_TO_KNOT);
     }
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
 
@@ -245,9 +247,8 @@ void modbus_polling_task(void *arg) {
     esp_err_t err_lo = read_register(handle, CID_SEN0644_LUX_LO, &lux_lo);
     if (err_hi == ESP_OK && err_lo == ESP_OK) {
       uint32_t lux_raw = ((uint32_t)lux_hi << 16) | lux_lo;
-      lux = lux_raw / 1000.0f;
+      lux = lux_raw / LUX_SCALE_FACTOR;
       ESP_LOGI(TAG, "[SEN0644] Luminosité  : %.3f lux", lux);
-      sky_cover_update_from_lux(lux);
     }
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
 
@@ -267,7 +268,7 @@ void modbus_polling_task(void *arg) {
     char w_buf[16];
     char dir_buf[16];
     char angle_buf[16];
-    snprintf(w_buf, sizeof(w_buf), "%.1f km/h", wind_speed * 3.6f);
+    snprintf(w_buf, sizeof(w_buf), "%.1f km/h", wind_speed * M_S_TO_KMH);
     snprintf(dir_buf, sizeof(dir_buf), "%s",
              (wind_dir_code >= 0 && wind_dir_code < 16)
                  ? dir16_str[wind_dir_code]
@@ -279,10 +280,10 @@ void modbus_polling_task(void *arg) {
     lv_label_set_text(ui_WindAngleVal, angle_buf);
     lvgl_port_unlock();
 
-    // draw_wind_barb(wind_speed * M_S_TO_KNOT, wind_dir_angle);
+    draw_wind_barb(wind_speed * M_S_TO_KNOT, wind_dir_angle);
 
     // Lux
-    // sky_cover_update_from_lux(lux);
+    sky_cover_update_from_lux(lux);
 
     vTaskDelay(pdMS_TO_TICKS(DELAY_MS));
   }

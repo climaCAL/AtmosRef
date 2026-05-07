@@ -16,15 +16,16 @@ lv_obj_t * ui_Pressure = NULL;
 lv_obj_t * ui_Trend = NULL;
 lv_obj_t * ui_Weather = NULL;
 lv_obj_t * ui_SkyCover = NULL;
-lv_obj_t * ui_Container5 = NULL;
+lv_obj_t * ui_WindBarbContainer = NULL;
+lv_obj_t * ui_NoteLbl = NULL;
 lv_obj_t * ui_DataTable = NULL;
 lv_obj_t * ui_Col1 = NULL;
 lv_obj_t * ui_WindContainer = NULL;
 lv_obj_t * ui_WindLbl = NULL;
 lv_obj_t * ui_WindVal = NULL;
-lv_obj_t * ui_SkyCoverContainer = NULL;
-lv_obj_t * ui_SkyCoverLbl = NULL;
-lv_obj_t * ui_SkyCoverVal = NULL;
+lv_obj_t * ui_LuminositeContainer = NULL;
+lv_obj_t * ui_LuminositeLbl = NULL;
+lv_obj_t * ui_LuminositeVal = NULL;
 lv_obj_t * ui_TemperatureContainer = NULL;
 lv_obj_t * ui_TemperatureLbl = NULL;
 lv_obj_t * ui_TemperatureVal = NULL;
@@ -111,7 +112,8 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_x(ui_Temperature, -60);
     lv_obj_set_y(ui_Temperature, -30);
     lv_obj_set_align(ui_Temperature, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Temperature, "Val");
+    lv_label_set_text(ui_Temperature, "Température");
+    lv_obj_set_style_text_font(ui_Temperature, &ui_font_Font1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DewPoint = lv_label_create(ui_Graph);
     lv_obj_set_width(ui_DewPoint, LV_SIZE_CONTENT);   /// 1
@@ -119,7 +121,8 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_x(ui_DewPoint, -60);
     lv_obj_set_y(ui_DewPoint, 30);
     lv_obj_set_align(ui_DewPoint, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_DewPoint, "Val");
+    lv_label_set_text(ui_DewPoint, "Point de rosée");
+    lv_obj_set_style_text_font(ui_DewPoint, &ui_font_Font1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Pressure = lv_label_create(ui_Graph);
     lv_obj_set_width(ui_Pressure, LV_SIZE_CONTENT);   /// 1
@@ -127,7 +130,7 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_x(ui_Pressure, 60);
     lv_obj_set_y(ui_Pressure, -30);
     lv_obj_set_align(ui_Pressure, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Pressure, "Val");
+    lv_label_set_text(ui_Pressure, "Pression");
 
     ui_Trend = lv_label_create(ui_Graph);
     lv_obj_set_width(ui_Trend, LV_SIZE_CONTENT);   /// 1
@@ -135,7 +138,7 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_x(ui_Trend, 60);
     lv_obj_set_y(ui_Trend, 30);
     lv_obj_set_align(ui_Trend, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Trend, "Trend");
+    lv_label_set_text(ui_Trend, "Tendance");
 
     ui_Weather = lv_label_create(ui_Graph);
     lv_obj_set_width(ui_Weather, LV_SIZE_CONTENT);   /// 1
@@ -153,12 +156,23 @@ void ui_MainScreen_screen_init(void)
     lv_arc_set_value(ui_SkyCover, 0);
     lv_arc_set_bg_angles(ui_SkyCover, 0, 360);
 
-    ui_Container5 = lv_obj_create(ui_Graph);
-    lv_obj_remove_style_all(ui_Container5);
-    lv_obj_set_width(ui_Container5, 225);
-    lv_obj_set_height(ui_Container5, 225);
-    lv_obj_set_align(ui_Container5, LV_ALIGN_CENTER);
-    lv_obj_clear_flag(ui_Container5, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    ui_WindBarbContainer = lv_obj_create(ui_Graph);
+    lv_obj_remove_style_all(ui_WindBarbContainer);
+    lv_obj_set_width(ui_WindBarbContainer, lv_pct(100));
+    lv_obj_set_height(ui_WindBarbContainer, lv_pct(100));
+    lv_obj_set_align(ui_WindBarbContainer, LV_ALIGN_CENTER);
+    lv_obj_clear_flag(ui_WindBarbContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_NoteLbl = lv_label_create(ui_Graph);
+    lv_obj_set_width(ui_NoteLbl, lv_pct(90));
+    lv_obj_set_height(ui_NoteLbl, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_NoteLbl, 4);
+    lv_obj_set_y(ui_NoteLbl, 99);
+    lv_obj_set_align(ui_NoteLbl, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_NoteLbl, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_NoteLbl, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_label_set_text(ui_NoteLbl, "* La couverture du ciel est estimée en fonction du rayonnement solaire reçu.");
+    lv_obj_set_style_text_font(ui_NoteLbl, &ui_font_Font1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_DataTable = lv_obj_create(ui_Content);
     lv_obj_remove_style_all(ui_DataTable);
@@ -209,36 +223,37 @@ void ui_MainScreen_screen_init(void)
     lv_label_set_text(ui_WindVal, "Valeur");
     lv_obj_set_style_text_font(ui_WindVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SkyCoverContainer = lv_obj_create(ui_Col1);
-    lv_obj_remove_style_all(ui_SkyCoverContainer);
-    lv_obj_set_width(ui_SkyCoverContainer, lv_pct(100));
-    lv_obj_set_height(ui_SkyCoverContainer, lv_pct(33));
-    lv_obj_set_align(ui_SkyCoverContainer, LV_ALIGN_CENTER);
-    lv_obj_set_flex_flow(ui_SkyCoverContainer, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_SkyCoverContainer, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_clear_flag(ui_SkyCoverContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_SkyCoverContainer, lv_color_hex(0xF5F3F4), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_SkyCoverContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_SkyCoverContainer, lv_color_hex(0xD3D3D3), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_SkyCoverContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_width(ui_SkyCoverContainer, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_left(ui_SkyCoverContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_right(ui_SkyCoverContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_top(ui_SkyCoverContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_pad_bottom(ui_SkyCoverContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_LuminositeContainer = lv_obj_create(ui_Col1);
+    lv_obj_remove_style_all(ui_LuminositeContainer);
+    lv_obj_set_width(ui_LuminositeContainer, lv_pct(100));
+    lv_obj_set_height(ui_LuminositeContainer, lv_pct(33));
+    lv_obj_set_align(ui_LuminositeContainer, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_LuminositeContainer, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ui_LuminositeContainer, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_clear_flag(ui_LuminositeContainer, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_LuminositeContainer, lv_color_hex(0xF5F3F4), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_LuminositeContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_LuminositeContainer, lv_color_hex(0xD3D3D3), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_LuminositeContainer, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_LuminositeContainer, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(ui_LuminositeContainer, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_right(ui_LuminositeContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_top(ui_LuminositeContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_bottom(ui_LuminositeContainer, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SkyCoverLbl = lv_label_create(ui_SkyCoverContainer);
-    lv_obj_set_width(ui_SkyCoverLbl, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_SkyCoverLbl, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_SkyCoverLbl, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_SkyCoverLbl, "Couverture");
+    ui_LuminositeLbl = lv_label_create(ui_LuminositeContainer);
+    lv_obj_set_width(ui_LuminositeLbl, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_LuminositeLbl, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_LuminositeLbl, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_LuminositeLbl, "Luminosité");
+    lv_obj_set_style_text_font(ui_LuminositeLbl, &ui_font_Font1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_SkyCoverVal = lv_label_create(ui_SkyCoverContainer);
-    lv_obj_set_width(ui_SkyCoverVal, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_SkyCoverVal, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_align(ui_SkyCoverVal, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_SkyCoverVal, "Valeur");
-    lv_obj_set_style_text_font(ui_SkyCoverVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_LuminositeVal = lv_label_create(ui_LuminositeContainer);
+    lv_obj_set_width(ui_LuminositeVal, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_LuminositeVal, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_LuminositeVal, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_LuminositeVal, "Valeur");
+    lv_obj_set_style_text_font(ui_LuminositeVal, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_TemperatureContainer = lv_obj_create(ui_Col1);
     lv_obj_remove_style_all(ui_TemperatureContainer);
@@ -395,15 +410,16 @@ void ui_MainScreen_screen_destroy(void)
     ui_Trend = NULL;
     ui_Weather = NULL;
     ui_SkyCover = NULL;
-    ui_Container5 = NULL;
+    ui_WindBarbContainer = NULL;
+    ui_NoteLbl = NULL;
     ui_DataTable = NULL;
     ui_Col1 = NULL;
     ui_WindContainer = NULL;
     ui_WindLbl = NULL;
     ui_WindVal = NULL;
-    ui_SkyCoverContainer = NULL;
-    ui_SkyCoverLbl = NULL;
-    ui_SkyCoverVal = NULL;
+    ui_LuminositeContainer = NULL;
+    ui_LuminositeLbl = NULL;
+    ui_LuminositeVal = NULL;
     ui_TemperatureContainer = NULL;
     ui_TemperatureLbl = NULL;
     ui_TemperatureVal = NULL;

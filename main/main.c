@@ -6,9 +6,8 @@
 #include "neopixel.h"
 #include "sky_cover.h"
 #include "touch.h"
-#include "ui/ui.h"
+#include "ui.h"
 #include "wind_barb.h"
-
 
 #include "esp_log.h"
 #include "freertos/task.h"
@@ -44,11 +43,6 @@ static const char *TAG = "APP";
 // ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
-static void wind_barb_timer_cb(lv_timer_t *t) {
-  draw_wind_barb(65.0f, 90);
-  lv_timer_del(t);
-}
-
 void app_main(void) {
   // xTaskCreate(&monitor_task, "monitor_task", 2048, NULL, 5, NULL);
 
@@ -66,24 +60,16 @@ void app_main(void) {
   sky_cover_init();
   lvgl_port_unlock();
 
-  // lv_timer_create(wind_barb_timer_cb, 100, NULL); // 100 ms delay
-
   neopixel_init();
 
   ESP_ERROR_CHECK(modbus_master_init());
   ESP_ERROR_CHECK(sensors_register());
   ESP_ERROR_CHECK(modbus_master_start());
 
-  // ESP_ERROR_CHECK(mbc_master_set_descriptor(sensor_dict, DICT_SIZE));
-
   ESP_LOGI(TAG, "Modbus RTU initialisé — démarrage du polling...");
 
   xTaskCreate(modbus_polling_task, "mb_poll", 4096, NULL, 5, NULL);
 
-  // xTaskCreate(sensors_task, "sensors", 4096, NULL, 5, NULL);
-
-  // xTaskCreate(wind_sensor_task, "wind_sensor", 4096, NULL, 5, NULL);
-  // xTaskCreate(temp_hum_sensor_task, "temp_hum_sensor", 4096, NULL, 5, NULL);
   // xTaskCreate(dht11_task, "dht11", 4096, NULL, 5, NULL);
 
   // ESP_LOGI(TAG, "All sensors started.");

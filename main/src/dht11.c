@@ -3,8 +3,9 @@
  */
 
 #include "dht11.h"
-#include "../ui/ui.h"
 #include "board_config.h"
+#include "ui.h"
+
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"

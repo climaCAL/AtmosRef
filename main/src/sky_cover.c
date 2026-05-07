@@ -1,6 +1,6 @@
 #include "sky_cover.h"
-#include "../ui/ui.h"
 #include "lvgl_port.h"
+#include "ui.h"
 
 #include <stdint.h>
 
@@ -75,18 +75,18 @@ static void canvas_line2(lv_obj_t *cv, lv_coord_t x1, lv_coord_t y1,
 }
 
 // Conversion lux -> catégorie
-static sky_cover_t lux_to_sky_cover(double lux) {
-  if (lux > 80000.0)
+static sky_cover_t lux_to_sky_cover(float lux) {
+  if (lux > 80000.0f)
     return SKY_CLEAR;
-  if (lux > 50000.0)
+  if (lux > 50000.0f)
     return SKY_FEW;
-  if (lux > 20000.0)
+  if (lux > 20000.0f)
     return SKY_SCATTERED;
-  if (lux > 8000.0)
+  if (lux > 8000.0f)
     return SKY_PARTLY;
-  if (lux > 2000.0)
+  if (lux > 2000.0f)
     return SKY_MOSTLY;
-  if (lux > 0.0)
+  if (lux > 0.0f)
     return SKY_OVERCAST;
   return SKY_MISSING;
 }
@@ -208,6 +208,6 @@ void sky_cover_update_from_lux(float lux) {
 
   lvgl_port_lock();
   sky_cover_draw(lux_to_sky_cover(lux));
-  lv_label_set_text(ui_SkyCoverVal, buf);
+  lv_label_set_text(ui_LuminositeVal, buf);
   lvgl_port_unlock();
 }

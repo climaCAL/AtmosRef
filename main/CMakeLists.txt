@@ -15,4 +15,5 @@ idf_component_register(
         ${UI_SRCS}
     INCLUDE_DIRS
         "include"
+        "ui"
 )
